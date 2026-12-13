@@ -1,0 +1,468 @@
+/* 밤손님 — pure CSS. 화면 상태는 라디오·체크박스, 판정은 animation + visibility */
+@font-face { font-family: SUIT; src: url(font/SUIT-Variable.woff2); font-weight: 100 900; font-display: block; }
+
+
+html { font-size: 1vw; }
+body { font-size: 16px; }
+
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; background: #000; overflow: hidden; }
+body { display: grid; place-items: center; color: #d8cfb4; font-family: SUIT, sans-serif; letter-spacing: -.01em; word-break: keep-all; user-select: none; }
+form { display: none; }
+label, button, a { cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+q { quotes: none; }
+
+.stage {
+  position: relative; overflow: hidden; background: #050504;
+  width: 100vw; height: 56.25vw;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' fill='%23e8dfc4' stroke='%23000' stroke-width='.8'%3E%3Cellipse cx='13' cy='17' rx='5' ry='4.5'/%3E%3Cellipse cx='5' cy='12' rx='2' ry='3'/%3E%3Cellipse cx='10' cy='6' rx='2' ry='3.2'/%3E%3Cellipse cx='16' cy='6' rx='2' ry='3.2'/%3E%3Cellipse cx='21' cy='12' rx='2' ry='3'/%3E%3C/svg%3E") 13 6, auto;
+}
+.screen { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: none; animation: enter 1s both; }
+@keyframes enter { from { opacity: 0; } }
+.bg { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: #0a0907 center / cover; }
+
+body:has(#s-title:checked) .title,
+body:has(#s-select:checked) .select,
+body:has(#s-intro:checked) .intro,
+body:has(#s-game:checked):has(#r-play:checked) .game,
+body:has(#s-game:checked):has(#r-caught:checked) .over,
+body:has(#s-game:checked):has(#r-feast:checked) .feast { display: block; }
+body:has(#t-open:checked) .tuto { display: flex; }
+
+.btn, .back, .notice label {
+  font: 0.82rem SUIT, sans-serif; color: #d8cfb4; background: none; border: 0; padding: .5em .2em;
+  opacity: .75; transition: opacity .2s, color .2s;
+}
+.btn:hover, .back:hover, .notice label:hover { opacity: 1; color: #fff3c9; }
+/* 선택 버튼은 전부 같은 박스. 호버하면 메인 메뉴처럼 빨갛게 찬다 */
+.btn, .notice label { display: inline-block; min-width: 9rem; padding: .8em 1.8em; font-size: 1.05rem; font-weight: 600; text-align: center; color: #e8e1cc; background: #0b0a08d9; border: 1px solid #d8cfb455; opacity: 1; transition: background .15s, border-color .15s, color .15s; }
+.btn:hover, .notice label:hover { color: #fff; background: #a8140e; border-color: #c41a12; }
+.back { position: absolute; right: 3rem; top: 2.4rem; z-index: 5; }
+
+/* 필름 노이즈와 가장자리 어둠 */
+.grain {
+  position: absolute; top: -10%; right: -10%; bottom: -10%; left: -10%; pointer-events: none; z-index: 50; opacity: .07;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain .6s steps(1) infinite;
+}
+@keyframes grain { 25% { transform: translate(3%, -2%); } 50% { transform: translate(-2%, 4%); } 75% { transform: translate(4%, 2%); } }
+
+/* ---------- 로딩 ---------- */
+.loading { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 40; background: linear-gradient(#0000 40%, #000 88%), url(img/bg_cellar.jpg) center / cover #030302; animation: load-out 1s 6.4s forwards; }
+.loading.second { animation-delay: 4.4s; }
+@keyframes load-out { to { opacity: 0; visibility: hidden; } }
+.loading p { position: absolute; left: 0; right: 0; bottom: 6rem; text-align: center; font-size: 1rem; color: #cfc6ab; text-shadow: 0 0 1rem #000; }
+/* 팁이 2초마다 바뀐다. 마지막 줄은 화면이 꺼질 때까지 남는다 */
+.loading p span { position: absolute; left: 0; right: 0; animation: tip 2s var(--d, .4s) both; }
+.loading p span:nth-child(2) { --d: 2.4s; }
+.loading p span:nth-child(3) { --d: 4.4s; }
+.second p span:nth-child(2) { --d: 2.3s; }
+.loading p span:last-child { animation: enter .6s var(--d) both; }
+@keyframes tip { 0%, 100% { opacity: 0; } 18%, 82% { opacity: 1; } }
+.loading p span::before { content: "TIP:"; margin-right: .5em; color: #e0b04a; font-weight: 700; letter-spacing: .08em; }
+.match { position: absolute; left: 50%; translate: -50% 0; bottom: 9.6rem; width: 15rem; height: .5rem; }
+.match::before { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: #2a2219; }
+.match i { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: linear-gradient(#b99a67, #80653c); transform-origin: left; animation: burn 6s linear both; width: 100%; }
+.second .match i { animation-duration: 4s; }
+.match i::after {
+  content: ''; position: absolute; right: -.5rem; bottom: .1rem; width: 1rem; height: 2.1rem;
+  background: radial-gradient(ellipse at 50% 75%, #fffbe0 0 22%, #f2c14e 45%, #c4601f99 70%, transparent 78%);
+  border-radius: 50% 50% 45% 45% / 75% 75% 30% 30%; box-shadow: 0 0 5rem 2rem #d89b3440; animation: flame .18s infinite alternate;
+}
+@keyframes burn { from { width: 1%; } to { width: 100%; } } /* 로딩 바: 왼쪽에서 끝까지 차오르면 로딩 끝 (불꽃이 앞머리를 따라감) */
+@keyframes flame { to { transform: scale(.88, 1.1) skewX(4deg); } }
+
+/* ---------- 메인 화면 ---------- */
+.title { background: #000 url(img/t_poster.jpg) center / cover; }
+.loop { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+/* 위아래 검은 띠와 가장자리 어둠 */
+.title::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; background: linear-gradient(#000 0 7%, transparent 16% 84%, #000 93%), radial-gradient(ellipse 70% 75% at 42% 50%, transparent 40%, #000000d0); }
+.title-box { position: absolute; z-index: 1; left: 75rem; right: 0; top: 21rem; }
+h1 { font: 800 1rem/1 SUIT, sans-serif; letter-spacing: .12em; color: #e6e3da; margin: 0 0 1.4rem 1.1rem; }
+.menu { display: grid; gap: .55rem; }
+.menu label { position: relative; display: block; padding: .55rem 1rem; font: 600 .86rem/1.2 SUIT, sans-serif; letter-spacing: .04em; color: #d4d2c8; text-shadow: 0 0 .4rem #000; transition: color .15s; }
+/* 왼쪽의 가는 빨간 선, 호버하면 붓 자국이 왼쪽에서 오른쪽 끝까지 쓱 칠해진다 */
+.menu label::after { content: ''; position: absolute; left: 0; top: 12%; bottom: 12%; width: .14rem; background: #a8140e; }
+.menu label::before { content: ''; position: absolute; z-index: -1; top: -12%; right: 0; bottom: -12%; left: 0; background: url(img/t_brush.webp) left center / 100% 100% no-repeat; clip-path: inset(0 100% 0 0); transition: clip-path .32s cubic-bezier(.2, .7, .2, 1); }
+.menu label:hover { color: #fff; }
+.menu label:hover::before { clip-path: inset(0 0 0 0); }
+.desc { position: absolute; z-index: 1; left: 0; right: 0; top: 85.5%; text-align: center; font-size: .8rem; color: #d8d6cc; text-shadow: 0 0 .4rem #000; }
+.desc span { display: none; }
+.title:has(.menu .mc:hover) .desc .mc, .title:has(.menu .mn:hover) .desc .mn, .title:has(.menu .mt:hover) .desc .mt { display: inline; }
+.menu .new-open, body:has(#t-seen:checked) .menu .new-locked { display: none; }
+body:has(#t-seen:checked) .menu .new-open { display: block; }
+.new-open, body:has(#t-seen:checked) .menu .new-locked { display: none; }
+body:has(#t-seen:checked) .menu .new-open { display: block; }
+.new-open, body:has(#t-seen:checked) .menu .new-locked { display: none; }
+body:has(#t-seen:checked) .menu .new-open { display: block; }
+.new-open, body:has(#t-seen:checked) .menu .new-locked { display: none; }
+body:has(#t-seen:checked) .menu .new-open { display: block; }
+.new-open, body:has(#t-seen:checked) .new-locked { display: none; }
+body:has(#t-seen:checked) .new-open { display: block; }
+.notice { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: none; place-items: center; background: #000000c4; z-index: 10; text-align: center; animation: enter .3s; }
+.notice p { font-size: 1.14rem; line-height: 1.6; margin-bottom: 1.6rem; }
+.notice label { margin: 0 1.2rem; }
+body:has(#m-continue:checked) .n-continue,
+body:has(#m-gate:checked):has(#t-never:checked) .n-gate,
+body:has(#lk2:checked) .n-lk2, body:has(#lk3:checked) .n-lk3 { display: grid; }
+
+/* ---------- 튜토리얼 ---------- */
+.tuto { z-index: 20; background: #070605; flex-direction: column; align-items: center; justify-content: center; gap: 1.6rem; }
+.tuto-video { width: 58rem; aspect-ratio: 16 / 9; background: #000; box-shadow: 0 0 8rem #b48a3a2e; }
+.tuto video { width: 100%; height: 100%; display: block; }
+.tuto ol { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3rem; width: 70rem; font-size: 0.78rem; line-height: 1.55; color: #a79d81; }
+.tuto b { display: block; font-size: 0.82rem; font-weight: 700; color: #fff; }
+
+/* ---------- 방 선택 ---------- */
+/* 제목을 뺀 위쪽 빈 자리를 문이 채우도록 배경을 1.1배로 키우고 위로 올림. 문 위·아래 = 약 8rem·41rem, 글은 문 바로 아래 */
+.select { --k: 1.1; --bx: -5rem; --by: -5.2rem; }
+.select .bg { background-image: url(img/bg_select_dark.jpg), url(img/bg_select_monster.jpg); background-size: calc(var(--k) * 100rem) auto; background-position: var(--bx) var(--by); }
+.select::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; background: linear-gradient(#000 0 4%, transparent 18% 70%, #000000e6 96%), radial-gradient(ellipse 75% 80% at 50% 45%, transparent 45%, #000000c0); }
+.feast h2 { position: absolute; top: 2.4rem; left: 0; right: 0; text-align: center; font: 800 1.38rem/1 SUIT, sans-serif; letter-spacing: -.04em; color: #efe6cb; text-shadow: 0 0 1rem #000, 0 0 3rem #000; }
+.doors { position: absolute; z-index: 1; top: 0; right: 0; bottom: 0; left: 0; display: grid; grid-template-columns: repeat(3, calc(var(--k) * 25rem)); padding-left: calc(var(--bx) + var(--k) * 12.5rem); /* 배경 문 위치 */ }
+.door { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 42.6rem; text-shadow: 0 0 .5rem #000, 0 0 1.4rem #000; }
+.door small { font-size: .78rem; font-weight: 600; letter-spacing: .16em; color: #8f8d84; }
+.door strong { font-size: 1.5rem; font-weight: 700; color: #e6e3da; margin: .5rem 0 .9rem; }
+.door span { position: relative; padding: .5rem 1.2rem; font-size: .86rem; font-weight: 600; letter-spacing: .08em; color: #d4d2c8; }
+.open span::after { content: ''; position: absolute; left: 0; top: 14%; bottom: 14%; width: .14rem; background: #a8140e; }
+.open span::before { content: ''; position: absolute; z-index: -1; top: -12%; right: 0; bottom: -12%; left: 0; background: url(img/t_brush.webp) left center / 100% 100% no-repeat; clip-path: inset(0 100% 0 0); transition: clip-path .32s cubic-bezier(.2, .7, .2, 1); }
+.open:hover span { color: #fff; }
+.open:hover span::before { clip-path: inset(0 0 0 0); }
+/* 불 켜진 렌더에서 그 문 칸만 잘라 겹친다. 문 칸은 화면 12.5rem부터 25rem씩 */
+.door::before { content: ''; position: absolute; z-index: -1; top: 0; right: 0; bottom: 0; left: 0; background: url(img/bg_select_lit.jpg) no-repeat; background-size: calc(var(--k) * 100rem) auto; opacity: 0; pointer-events: none; mask-image: linear-gradient(90deg, transparent, #000 12% 88%, transparent); }
+.door::before { background-position: calc(-1 * var(--k) * (12.5rem + var(--i) * 25rem)) var(--by); }
+.door:nth-child(1) { --i: 0; } .door:nth-child(2) { --i: 1; } .door:nth-child(3) { --i: 2; }
+/* 긴국자 방: 지직 하다가 불이 딱 켜져서 유지 */
+.open:hover::before { animation: lamp-on .5s steps(1) forwards; }
+@keyframes lamp-on { 0% { opacity: .5; } 15% { opacity: 0; } 30% { opacity: .8; } 45% { opacity: .2; } 60%, 100% { opacity: 1; } }
+/* 잠긴 방: 살짝 켜졌다 금방 꺼짐 */
+.locked:hover::before { animation: lamp-blip 1.6s steps(1) forwards; }
+@keyframes lamp-blip { 0% { opacity: .35; } 10% { opacity: .05; } 18% { opacity: .45; } 40% { opacity: .3; } 48% { opacity: .1; } 56%, 100% { opacity: 0; } }
+
+.locked strong { color: #8f8d84; }
+.locked span { color: #6f6d66; letter-spacing: .16em; }
+.select .back { z-index: 2; font-size: .8rem; font-weight: 600; letter-spacing: .08em; }
+.locked:active { animation: rattle .25s; }
+@keyframes rattle { 25% { translate: -.4rem; } 75% { translate: .4rem; } }
+
+/* ---------- 인트로 대화 ---------- */
+.intro .bg { transition: opacity 1.2s; }
+.i1 { background-image: url(img/bg_hole.jpg); filter: brightness(1.35); }
+/* 첫 장면(불이 꺼졌다): 아주 어둡고 전등이 계속 깜빡인다 */
+body:has(#d1:checked) .i1 { animation: dark-flicker 3.2s steps(1) infinite; }
+@keyframes dark-flicker { 0% { filter: brightness(.32); } 8% { filter: brightness(.08); } 11% { filter: brightness(.42); } 14% { filter: brightness(.12); } 18%, 46% { filter: brightness(.32); } 48% { filter: brightness(.05); } 60% { filter: brightness(.3); } 63% { filter: brightness(.1); } 66%, 88% { filter: brightness(.36); } 90% { filter: brightness(.06); } 93% { filter: brightness(.28); } }
+.i2 { background-image: url(img/bg_cellar.jpg); opacity: 0; filter: brightness(1.5); }
+.far-chef { position: absolute; left: 48.9rem; top: 23.6rem; height: 11.4rem; opacity: 0; filter: brightness(.22); transition: opacity 1.6s .6s; animation: stir 1.6s ease-in-out infinite alternate; mask-image: linear-gradient(#000 80%, transparent); }
+body:has(#d5:checked) .i2, body:has(#d7:checked) .i2 { opacity: 1; }
+.who { z-index: 4; pointer-events: none; position: absolute; bottom: 0; opacity: 0; transition: opacity .5s; filter: brightness(.85); }
+.me { left: 5rem; height: 31rem; mask-image: linear-gradient(#000 82%, transparent); }
+/* 그림마다 여백이 달라서, 할머니 쥐가 실제로 보이는 자리(왼쪽 5.3rem, 높이 26.5rem)에 맞춘다 */
+.me.hero, .me.kid { height: 26.5rem; }
+/* 몸통 중심을 할머니 쥐(화면 왼쪽에서 20.4rem)에 맞춘다 */
+.me.kid { left: 11.9rem; }
+.me.hero { left: 7.7rem; }
+
+body:has(#d4:checked) .me.hero, body:has(#d7:checked) .me.hero, body:has(#d2:checked) .me.kid, body:has(#d3:checked) .me.granny, body:has(#d5:checked) .me.granny { opacity: 1; }
+.line {
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: none; z-index: 3; padding: 43.5rem 14rem 0 14rem;
+  background: linear-gradient(transparent 62%, #000000e0 78%, #000 100%);
+}
+.line b { position: absolute; top: 40.6rem; left: 14rem; font-size: 1.5rem; font-weight: 700; letter-spacing: .03em; color: #d9b65c; } /* 이름 > 대사(1.25rem) */
+.txt { display: block; font-size: 1.25rem; line-height: 1.6; color: #f1ead4; }
+/* 타자기: 글자 수(--n)만큼 끊어서 폭을 늘리고, 커서는 지금 치는 줄에만 깜빡인다 */
+.txt q { display: block; width: max-content; overflow: hidden; white-space: nowrap; border-right: .1em solid transparent; padding-right: .08em;
+  animation: type var(--t) var(--d) steps(var(--n), end) both, blink .55s var(--d) step-end infinite; }
+.txt q:has(+ q) { animation: type var(--t) var(--d) steps(var(--n), end) both, blink .55s var(--d) step-end infinite, caret-off 0s calc(var(--d) + var(--t) + .3s) forwards; }
+@keyframes type { from { width: 0; padding-right: 0; } }   /* 패딩이 남으면 첫 글자 왼쪽 조각이 점처럼 먼저 보임 */
+/* 대사별 타자 박자 (글자 수, 걸리는 시간, 시작) */
+.l1 { --done: 2.57s; }
+.l1 q:nth-child(1) { --n: 11; --t: 0.66s; --d: 0.35s; }
+.l1 q:nth-child(2) { --n: 16; --t: 0.96s; --d: 1.31s; }
+.l2 { --done: 1.49s; }
+.l2 q:nth-child(1) { --n: 14; --t: 0.84s; --d: 0.35s; }
+.l3 { --done: 3.47s; }
+.l3 q:nth-child(1) { --n: 27; --t: 1.62s; --d: 0.35s; }
+.l3 q:nth-child(2) { --n: 15; --t: 0.9s; --d: 2.27s; }
+.l4 { --done: 1.25s; }
+.l4 q:nth-child(1) { --n: 10; --t: 0.6s; --d: 0.35s; }
+.l5 { --done: 3.53s; }
+.l5 q:nth-child(1) { --n: 33; --t: 1.98s; --d: 0.35s; }
+.l5 q:nth-child(2) { --n: 10; --t: 0.6s; --d: 2.63s; }
+.l7 { --done: 2.15s; }
+.l7 q:nth-child(1) { --n: 6; --t: 0.36s; --d: 0.35s; }
+.l7 q:nth-child(2) { --n: 15; --t: 0.84s; --d: 1.01s; }
+
+@keyframes blink { 0% { border-right-color: #f1ead4; } 50% { border-right-color: transparent; } }
+@keyframes caret-off { to { border-right-color: transparent; } }
+.line::after { content: ''; position: absolute; right: 12rem; bottom: 3.4rem; border: .7rem solid transparent; border-top-color: #d9b65c; animation: nod .7s var(--done, 1.2s) infinite alternate both; }
+@keyframes nod { from { opacity: 0; } to { opacity: 1; translate: 0 .4rem; } }
+body:has(#d1:checked) .l1, body:has(#d2:checked) .l2, body:has(#d3:checked) .l3, body:has(#d4:checked) .l4,
+body:has(#d5:checked) .l5, body:has(#d7:checked) .l7 { display: block; }
+.line.l2, .line.l3, .line.l4, .line.l5, .line.l7 { padding-left: 35rem; }
+.line.l2 b, .line.l3 b, .line.l4 b, .line.l5 b, .line.l7 b { left: 35rem; }
+
+/* ---------- 본 게임 ---------- */
+/* 걷기: 단계 라디오(.seg)를 누르고 있는 동안만 walk 애니메이션이 돈다. 떼면 그 자리에 멈춤 */
+.game { cursor: pointer; animation-duration: 1s, var(--walk); animation-timing-function: ease, linear; animation-fill-mode: both; animation-play-state: running, paused; }
+body:has(.seg:active) .game { animation-play-state: running; }
+.seg { display: none; position: absolute; z-index: 1; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; margin: 0; appearance: none; opacity: 0; outline: none; cursor: pointer; }
+.seg:checked { display: block; }
+.popup ~ .seg, .seg:not(:checked) { z-index: 9; top: auto; right: auto; bottom: 4rem; left: 50%; translate: -50%; width: 12rem; height: 3.4rem; }
+.seg:checked { top: 0; right: 0; bottom: 0; left: 0; translate: none; width: 100%; height: 100%; z-index: 1; }
+.next { position: absolute; left: 50%; bottom: 4rem; translate: -50%; width: 12rem; height: 3.4rem; display: grid; place-items: center; font-size: .95rem; font-weight: 700; letter-spacing: .04em; color: #fff; border: 1px solid #ffffff4d; background: #a8140e; animation: rise .45s 1.3s both; }
+.eat { display: none; position: absolute; z-index: 3; top: 0; right: 0; bottom: 0; left: 0; place-content: end center; padding-bottom: 7rem; text-align: center; font-size: .95rem; color: #d8d6cc; text-shadow: 0 0 .5rem #000;
+  visibility: hidden; animation: arrive var(--walk) linear both paused, eat-off .3s steps(1, end) forwards paused; }   /* eat-off: 잡힘(.caught)과 같은 박자로 사라져 CAUGHT 밑에 안 비침 */
+.eat b { display: block; font-size: 1.6rem; font-weight: 800; color: #fff; margin-bottom: .4rem; }
+body:has(.seg:active) .eat { animation-play-state: running, var(--look); }
+@keyframes eat-off { to { opacity: 0; } }
+@keyframes arrive { 0%, 99.5% { visibility: hidden; } 100% { visibility: visible; } }
+/* 셰프가 보는 동안(--look: running) 누르고 있으면 .3초 만에 들킨다. 멈춘 진행은 그대로 남는다 */
+.danger { z-index: 10; } /* 잡힘은 접시 도착(.eat z3)·팝업(z8)보다 위: 잡혔으면 무조건 잡힌 것 */
+.caught { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: grid; place-content: center; text-align: center; font-size: 1rem; letter-spacing: .1em; color: #d8d6cc; background: radial-gradient(ellipse at 50% 45%, #5a0a0633, #1a0201e6 75%);
+  visibility: hidden; animation: caught .3s steps(1, end) forwards paused; }
+.caught b { font-size: 6rem; font-weight: 900; letter-spacing: -.02em; color: #e0483a; text-shadow: 0 0 3rem #000; }
+body:has(.seg:active) .caught { animation-play-state: var(--look); }
+@keyframes caught { to { visibility: visible; } }
+.howto { position: absolute; left: 50%; bottom: 1.4rem; translate: -50%; z-index: 2; pointer-events: none; font-size: .8rem; color: #b9b7ad; text-shadow: 0 0 .4rem #000; }
+.howto b { padding: .15rem .6rem; margin-right: .4rem; border: 1px solid #ffffff59; font-weight: 700; color: #fff; }
+.rat img { animation: bob .22s ease-in-out infinite alternate paused; transform-origin: 50% 100%; }
+body:has(.seg:active) .rat img { animation-play-state: running; }
+@keyframes bob { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-.9rem) rotate(2deg); } }
+.wall { position: absolute; left: 0; right: 0; top: -8.3rem; height: 66rem; background: url(img/bg_deep.jpg) center / cover; transform-origin: 50% 45%; transform: scale(calc(1 + var(--p) * .0012)); }   /* 복도 소실점을 perspective-origin(화면 38%)에 맞춤. 가장 멀어서 가장 천천히 다가온다 */
+.wall::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: linear-gradient(#0000 78%, #050504 99%); }
+.view { position: absolute; top: 0; right: 0; bottom: 0; left: 0; perspective: 50rem; perspective-origin: 50% 38%; animation: jolt var(--cycle) infinite; }
+/* 돌아보는 순간 번쩍: 3D 장면(.view)에 filter를 걸면 GPU 크롬에서 깨져서, 위에 덮는 빛 한 장으로 */
+.game::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; background: #9a9d8c; mix-blend-mode: screen; opacity: 0; animation: flash var(--cycle) infinite; }
+.world { position: absolute; top: 0; right: 0; bottom: 0; left: 0; transform-style: preserve-3d; transform: translateZ(calc(var(--p) * 1rem)); }
+/* 세 겹 깊이: 뒤(벽) ─ 벽 안개 ─ 긴국자 ─ 공기 안개 ─ 접시 ─ 앞(전경 그림자) */
+.view::before { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; background: radial-gradient(ellipse 22% 16% at 50% 40%, #2a3330a6, #1a221f59 55%, #0000), linear-gradient(#0000 20%, #141b1840 36%, #0b0f0d70 52%, #0b0f0d40 75%); }   /* 복도 끝 안개 */
+/* 긴국자 하반신을 안개에 묻음: 3D 거대 안개 면(540%)은 GPU 크롬에서 직사각형으로 깨져서, 긴국자 그림 안쪽 2D 덮개로 */
+.world .chef::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 34%; pointer-events: none; background: linear-gradient(#1d272400, #1d2724b3 55%, #161e1cf2); }
+.view::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none;
+  background: radial-gradient(ellipse 30% 42% at 3% 100%, #000000f5 35%, #0000), radial-gradient(ellipse 26% 38% at 98% 104%, #000000f0 30%, #0000), radial-gradient(ellipse 22% 30% at -2% 8%, #000000d9, #0000), radial-gradient(ellipse 20% 26% at 102% 4%, #000000cc, #0000); }
+.table-top { position: absolute; left: 8rem; top: 46rem; width: 84rem; height: calc(254rem - var(--p) * 1rem);   /* 걸어간 만큼 앞을 줄여 앞 끝이 카메라를 넘지 않게(넘으면 GPU 크롬에서 CAUGHT 위로 튀어나옴) */   /* 긴 식탁: 긴국자(-240)부터 쥐 발밑까지 */ transform-origin: 50% 0; transform: translateZ(-236rem) rotateX(90deg); background: radial-gradient(ellipse 34% 3.4% at 50% 0, #000000f0, #0000008c 55%, #0000), linear-gradient(#000a, #0000 31%), url(img/table_long.jpg) center top / 84rem auto; }
+.world .chef { position: absolute; left: -10rem; width: 120rem; height: 112rem; top: -64rem; transform: translate3d(0, calc(var(--p) * .2rem), -240rem); /* 다가갈수록 몸을 숙여 얼굴이 화면에 남는다 */ }
+.world .chef img { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; transform-origin: 50% 100%; }
+.back-view { animation: back-on var(--cycle) infinite, stir-game 1.6s ease-in-out infinite alternate; }
+/* 인트로의 먼 긴국자처럼 쫀득하게: 더 크게 기울고 숨 쉬듯 늘었다 줄었다 */
+@keyframes stir-game { from { transform: rotate(-2.4deg) scale(1.01, .985); } 50% { transform: translateX(.8%) rotate(0deg) scale(.995, 1.012); } to { transform: translateX(1.6%) rotate(2.4deg) scale(1.01, .99); } }
+.turn { visibility: hidden; animation: var(--on) var(--cycle) infinite; } /* 돌아보는 잔상 컷, 각 .03초 */
+.t1 { --on: turn1-on; } .t2 { --on: turn2-on; } .t3 { --on: turn3-on; }
+/* 정면(look)도 등·돌아보기 컷과 같은 자리·같은 크기: 그 자리에서 돌아보기만 */
+.look-view { animation: look-on var(--cycle) infinite; }
+@keyframes stir { from { transform: rotate(-1.2deg); } to { transform: translateX(1%) rotate(1.2deg); } }
+.plate { position: absolute; width: 27rem; left: 36.5rem; bottom: calc(56.25rem - 45.8rem); transform-origin: 50% 100%; opacity: clamp(0, var(--i) - var(--k), 1); transition: opacity .2s;
+  transform: translate3d(calc(var(--side) * 15rem), 0, calc(var(--i) * -40rem - 13rem)); }   /* 40 = make_html.py의 GAP */
+/* 접시 아래 그림자는 블러 대신 그라데이션 */
+.plate::before, .rat::before { content: ''; position: absolute; left: 2%; right: 2%; bottom: -5%; height: 34%; background: radial-gradient(ellipse closest-side, #000000d9, #0000008c 55%, #0000); }
+.plate img, .rat img { position: relative; display: block; width: 100%; }
+.plate img { filter: brightness(clamp(.3, 1.05 - (var(--i) - var(--k) - 1) * .3, 1.05)); transition: filter .4s; }   /* 멀리 있는 접시는 어둠에 잠김 */
+.n1 { --i: 1; --side: -1; } .n2 { --i: 2; --side: 1; } .n3 { --i: 3; --side: -1; } .n4 { --i: 4; --side: 1; } .n5 { --i: 5; --side: -1; } .n6 { --i: 6; --side: 1; }
+.fog { position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; background: radial-gradient(ellipse 44% 66% at 50% 72%, #0000 40%, #020201c4 76%, #010100f2); animation: fog-on var(--cycle) infinite; }   /* 쥐 시야: 성냥 불빛이 닿는 바로 앞만 보인다 */
+.rat { position: absolute; left: 50%; bottom: 1.5rem; width: 15rem; margin-left: -7.5rem; pointer-events: none; }
+@keyframes hopA { 35% { transform: translateY(-1.1rem) rotate(-3deg); } }
+@keyframes hopB { 35% { transform: translateY(-1.1rem) rotate(3deg); } }
+.step { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: none; animation: ready .28s step-end; }
+@keyframes ready { from { visibility: hidden; } } /* 연타해도 한 걸음에 .28초 */
+.watch { --look: paused; position: absolute; top: 0; right: 0; bottom: 0; left: 0; visibility: hidden; animation: danger-on var(--cycle) infinite; }
+.danger { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
+/* 셰프 상태 글자: 키프레임은 make_html.py 가 LOOKS 로 만든다 */
+.state { position: absolute; left: 50%; top: 3rem; translate: -50%; display: grid; pointer-events: none; z-index: 3; }
+.state span { grid-area: 1 / 1; justify-self: center; display: flex; align-items: center; gap: .6rem; padding: .55rem 1.2rem; white-space: nowrap; font-size: .95rem; font-weight: 600; letter-spacing: .02em; background: #050504b3; border: 1px solid #ffffff1a; visibility: hidden; }
+.state span::before { content: ''; width: .55rem; height: .55rem; border-radius: 50%; background: currentColor; box-shadow: 0 0 .7rem currentColor; }
+.st-safe { color: #a9b8a0; animation: st-safe var(--cycle) infinite; }
+.st-warn { color: #e0b04a; animation: st-warn var(--cycle) infinite; }
+.st-look { color: #e0483a; border-color: #e0483a66 !important; animation: st-look var(--cycle) infinite; }
+.st-warn::before, .st-look::before { animation: st-blink .35s steps(2) infinite; }
+@keyframes st-blink { 50% { opacity: .2; } }
+.bag { position: absolute; right: 4rem; top: 3rem; display: flex; gap: .6rem; pointer-events: none; }
+.bag img { width: 4.6rem; height: 3.6rem; object-fit: contain; opacity: clamp(.22, var(--k) - var(--i) + 1, 1); }
+.popup { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: none; place-items: center; z-index: 8; background: #020201e6; cursor: default; animation: enter .25s; }
+.popup { padding-bottom: 9rem; } /* 접시+글 묶음을 CONTINUE 버튼 위로 올림 (4개 음식 공통) */
+/* 가독성: 글 칸 넓게, 글 묶음은 접시 세로 가운데에 모음 */
+.popup article, .cards article { grid-template-columns: 34rem 37rem; gap: 5.5rem; align-items: center; } /* 접시 34rem ≈ 글 묶음 높이: 접시 위·아랫변과 글 위·아래가 거의 맞음 */
+.popup article > div, .cards article > div { display: flex; flex-direction: column; }
+.popup header, .cards header { padding-bottom: 1.6rem; margin-bottom: 1.8rem; border-bottom: 1px solid #d9b65c40; }
+.popup article { display: none; }
+.popup article > .spin, .cards article > .spin { width: 100%; animation: serve .6s cubic-bezier(.2, .9, .3, 1) both; filter: drop-shadow(0 0 5rem #f0b84a33); }
+@keyframes serve { from { transform: scale(.8); opacity: 0; } }
+/* 음식 글 등장 (게임 팝업·만찬 정보창 공통): 제목은 흐림이 걷히며 올라오고, 항목은 차례로 떠오른다 */
+.popup h3, .cards h3 { animation: txt-title .8s .2s cubic-bezier(.2, .8, .2, 1) both; }
+.popup header small, .cards header small { animation: txt-rise .6s .55s ease-out both; }
+.popup dt, .popup dd, .cards dt, .cards dd { animation: txt-rise .6s calc(.75s + var(--n, 0) * .18s) cubic-bezier(.2, .8, .2, 1) both; }
+.popup dt, .cards dt { position: relative; } .popup dt::after, .cards dt::after { content: ''; position: absolute; left: 0; bottom: -.15rem; width: 1.6rem; height: 1px; background: #d9b65c; transform-origin: 0; animation: txt-line .5s calc(.85s + var(--n, 0) * .18s) ease-out both; }
+.popup dt:nth-of-type(2), .popup dd:nth-of-type(2), .cards dt:nth-of-type(2), .cards dd:nth-of-type(2) { --n: 2; } .popup dt:nth-of-type(3), .popup dd:nth-of-type(3), .cards dt:nth-of-type(3), .cards dd:nth-of-type(3) { --n: 4; } .popup dd:nth-of-type(1), .cards dd:nth-of-type(1) { --n: 1; } .popup dd:nth-of-type(2), .cards dd:nth-of-type(2) { --n: 3; } .popup dd:nth-of-type(3), .cards dd:nth-of-type(3) { --n: 5; }
+.popup .btn { animation: txt-rise .5s 1.9s both; }
+@keyframes txt-title { from { opacity: 0; translate: 0 1.2rem; filter: blur(.5rem); letter-spacing: .04em; } }
+@keyframes txt-rise { from { opacity: 0; translate: 0 .8rem; } }
+@keyframes txt-line { from { transform: scaleX(0); } }
+@keyframes rise { from { opacity: 0; } }
+.popup h3, .cards h3 { font-weight: 800; font-size: 2.3rem; line-height: 1.12; letter-spacing: -.01em; color: #fff; margin-bottom: .6rem; text-wrap: balance; }
+.popup article > div, .cards article > div { font-size: 1.12rem; line-height: 1.72; color: #e9e3d6; word-break: keep-all; }
+.popup small, .cards small { display: block; color: #b3a88b; font-size: .95em; letter-spacing: .02em; }
+.popup dl, .cards dl { margin: 0; }
+.popup dt, .cards dt { color: #d9b65c; font-size: .82em; font-weight: 700; letter-spacing: .06em; }
+.popup dd, .cards dd { margin: .45rem 0 1.5rem; }
+.popup dd:last-child, .cards dd:last-child { margin-bottom: 0; }
+.popup q, .cards q { display: block; color: #a79d81; }
+.go-home { display: none; position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 7; background: #000000c7; place-content: center; text-align: center; font-size: 0.98rem; animation: enter .8s .4s both; }
+.go-home .btn { margin-top: 1.4rem; }
+.go-home b { display: block; font-size: 1.38rem; font-weight: 800; letter-spacing: -.04em; color: #fff; }
+body:has(#q00:checked) .game { --p: 0; --k: 0; animation-name: enter; }
+@keyframes walk0-0 { from { transform: scale(1); } to { transform: scale(1.048); } } @keyframes walk0-1 { from { transform: translateZ(0rem); } to { transform: translateZ(40rem); } } @keyframes walk0-2 { from { height: 254rem; } to { height: 214rem; } } @keyframes walk0-3 { from { transform: translate3d(0, 0rem, -240rem); } to { transform: translate3d(0, 8rem, -240rem); } }
+body:has(#q00:checked) .ek1 { display: grid; }
+body:has(#e1:checked) .game { --p: 40; --k: 1; }
+body:has(#e1:checked) #q10 { display: block; }
+body:has(#q10:checked) .game { --p: 40; --k: 1; animation-name: enter; }
+@keyframes walk1-0 { from { transform: scale(1.048); } to { transform: scale(1.096); } } @keyframes walk1-1 { from { transform: translateZ(40rem); } to { transform: translateZ(80rem); } } @keyframes walk1-2 { from { height: 214rem; } to { height: 174rem; } } @keyframes walk1-3 { from { transform: translate3d(0, 8rem, -240rem); } to { transform: translate3d(0, 16rem, -240rem); } }
+body:has(#q10:checked) .ek2 { display: grid; }
+body:has(#e2:checked) .game { --p: 80; --k: 2; }
+body:has(#e2:checked) #q20 { display: block; }
+body:has(#q20:checked) .game { --p: 80; --k: 2; animation-name: enter; }
+@keyframes walk2-0 { from { transform: scale(1.096); } to { transform: scale(1.144); } } @keyframes walk2-1 { from { transform: translateZ(80rem); } to { transform: translateZ(120rem); } } @keyframes walk2-2 { from { height: 174rem; } to { height: 134rem; } } @keyframes walk2-3 { from { transform: translate3d(0, 16rem, -240rem); } to { transform: translate3d(0, 24rem, -240rem); } }
+body:has(#q20:checked) .ek3 { display: grid; }
+body:has(#e3:checked) .game { --p: 120; --k: 3; }
+body:has(#e3:checked) #q30 { display: block; }
+body:has(#q30:checked) .game { --p: 120; --k: 3; animation-name: enter; }
+@keyframes walk3-0 { from { transform: scale(1.144); } to { transform: scale(1.192); } } @keyframes walk3-1 { from { transform: translateZ(120rem); } to { transform: translateZ(160rem); } } @keyframes walk3-2 { from { height: 134rem; } to { height: 94rem; } } @keyframes walk3-3 { from { transform: translate3d(0, 24rem, -240rem); } to { transform: translate3d(0, 32rem, -240rem); } }
+body:has(#q30:checked) .ek4 { display: grid; }
+body:has(#e4:checked) .game { --p: 160; --k: 4; }
+body:has(#e4:checked) #q40 { display: block; }
+.game { --walk: 1.2s; }
+body:has(#q20:checked) .plate.n1, body:has(#q30:checked) .plate.n1, body:has(#q40:checked) .plate.n1, body:has(#e2:checked) .plate.n1, body:has(#e3:checked) .plate.n1, body:has(#e4:checked) .plate.n1 { visibility: hidden; }
+body:has(#q30:checked) .plate.n2, body:has(#q40:checked) .plate.n2, body:has(#e3:checked) .plate.n2, body:has(#e4:checked) .plate.n2 { visibility: hidden; }
+body:has(#q40:checked) .plate.n3, body:has(#e4:checked) .plate.n3 { visibility: hidden; }
+body:has(#q40:checked) .go-home { display: grid; }
+body:has(#q40:checked) .game { --p: 160; --k: 4; }
+body:has(#e1:checked) .popup, body:has(#e2:checked) .popup, body:has(#e3:checked) .popup, body:has(#e4:checked) .popup { display: grid; }
+body:has(#e1:checked) .popup .c1,
+body:has(#e2:checked) .popup .c2,
+body:has(#e3:checked) .popup .c3,
+body:has(#e4:checked) .popup .c4 { display: grid; }
+body:has(#e1:checked) .game .chef img, body:has(#e1:checked) .game .view, body:has(#e1:checked) .game .wall, body:has(#e1:checked) .game .watch, body:has(#e1:checked) .game .fog, body:has(#e1:checked) .game .state span, body:has(#e2:checked) .game .chef img, body:has(#e2:checked) .game .view, body:has(#e2:checked) .game .wall, body:has(#e2:checked) .game .watch, body:has(#e2:checked) .game .fog, body:has(#e2:checked) .game .state span, body:has(#e3:checked) .game .chef img, body:has(#e3:checked) .game .view, body:has(#e3:checked) .game .wall, body:has(#e3:checked) .game .watch, body:has(#e3:checked) .game .fog, body:has(#e3:checked) .game .state span, body:has(#e4:checked) .game .chef img, body:has(#e4:checked) .game .view, body:has(#e4:checked) .game .wall, body:has(#e4:checked) .game .watch, body:has(#e4:checked) .game .fog, body:has(#e4:checked) .game .state span, body:has(#q40:checked) .game .chef img, body:has(#q40:checked) .game .view, body:has(#q40:checked) .game .wall, body:has(#q40:checked) .game .watch, body:has(#q40:checked) .game .fog, body:has(#q40:checked) .game .state span { animation-play-state: paused; }
+body:has(#e1:checked) .caught, body:has(#e2:checked) .caught, body:has(#e3:checked) .caught, body:has(#e4:checked) .caught { animation-play-state: paused !important; }
+body:has(#e1:checked) .game::after, body:has(#e2:checked) .game::after, body:has(#e3:checked) .game::after, body:has(#e4:checked) .game::after, body:has(#q40:checked) .game::after { animation-play-state: paused; }
+.game { --cycle: 23s; }
+@keyframes look-on { 0% { visibility: hidden; } 15.17% { visibility: hidden; } 15.22% { visibility: visible; } 22.61% { visibility: visible; } 22.65% { visibility: hidden; } 35.17% { visibility: hidden; } 35.22% { visibility: visible; } 40.43% { visibility: visible; } 40.48% { visibility: hidden; } 62.13% { visibility: hidden; } 62.17% { visibility: visible; } 72.17% { visibility: visible; } 72.22% { visibility: hidden; } 80.39% { visibility: hidden; } 80.43% { visibility: visible; } 85.65% { visibility: visible; } 85.70% { visibility: hidden; } 100% { visibility: hidden; } }
+@keyframes back-on { 0% { visibility: visible; } 14.78% { visibility: visible; } 14.83% { visibility: hidden; } 22.61% { visibility: hidden; } 22.65% { visibility: visible; } 34.78% { visibility: visible; } 34.83% { visibility: hidden; } 40.43% { visibility: hidden; } 40.48% { visibility: visible; } 61.74% { visibility: visible; } 61.78% { visibility: hidden; } 72.17% { visibility: hidden; } 72.22% { visibility: visible; } 80.00% { visibility: visible; } 80.04% { visibility: hidden; } 85.65% { visibility: hidden; } 85.70% { visibility: visible; } 100% { visibility: visible; } }
+@keyframes turn1-on { 0% { visibility: hidden; } 100% { visibility: hidden; } }
+@keyframes turn2-on { 0% { visibility: hidden; } 14.83% { visibility: hidden; } 14.87% { visibility: visible; } 15.00% { visibility: visible; } 15.04% { visibility: hidden; } 34.83% { visibility: hidden; } 34.87% { visibility: visible; } 35.00% { visibility: visible; } 35.04% { visibility: hidden; } 61.78% { visibility: hidden; } 61.83% { visibility: visible; } 61.96% { visibility: visible; } 62.00% { visibility: hidden; } 80.04% { visibility: hidden; } 80.09% { visibility: visible; } 80.22% { visibility: visible; } 80.26% { visibility: hidden; } 100% { visibility: hidden; } }
+@keyframes turn3-on { 0% { visibility: hidden; } 15.00% { visibility: hidden; } 15.04% { visibility: visible; } 15.17% { visibility: visible; } 15.22% { visibility: hidden; } 35.00% { visibility: hidden; } 35.04% { visibility: visible; } 35.17% { visibility: visible; } 35.22% { visibility: hidden; } 61.96% { visibility: hidden; } 62.00% { visibility: visible; } 62.13% { visibility: visible; } 62.17% { visibility: hidden; } 80.22% { visibility: hidden; } 80.26% { visibility: visible; } 80.39% { visibility: visible; } 80.43% { visibility: hidden; } 100% { visibility: hidden; } }
+@keyframes jolt { 0% { translate: 0 0; } 15.17% { translate: 0rem 0rem; } 15.22% { translate: -0.9rem 0.5rem; } 15.39% { translate: 0.8rem -0.4rem; } 15.61% { translate: -0.5rem 0.3rem; } 15.87% { translate: 0.3rem -0.1rem; } 16.26% { translate: 0rem 0rem; } 35.17% { translate: 0rem 0rem; } 35.22% { translate: -0.9rem 0.5rem; } 35.39% { translate: 0.8rem -0.4rem; } 35.61% { translate: -0.5rem 0.3rem; } 35.87% { translate: 0.3rem -0.1rem; } 36.26% { translate: 0rem 0rem; } 62.13% { translate: 0rem 0rem; } 62.17% { translate: -0.9rem 0.5rem; } 62.35% { translate: 0.8rem -0.4rem; } 62.57% { translate: -0.5rem 0.3rem; } 62.83% { translate: 0.3rem -0.1rem; } 63.22% { translate: 0rem 0rem; } 80.39% { translate: 0rem 0rem; } 80.43% { translate: -0.9rem 0.5rem; } 80.61% { translate: 0.8rem -0.4rem; } 80.83% { translate: -0.5rem 0.3rem; } 81.09% { translate: 0.3rem -0.1rem; } 81.48% { translate: 0rem 0rem; } 100% { translate: 0 0; } }
+@keyframes danger-on { 0% { visibility: hidden; --look: paused; } 15.83% { visibility: hidden; --look: paused; } 15.87% { visibility: visible; --look: running; } 22.17% { visibility: visible; --look: running; } 22.22% { visibility: hidden; --look: paused; } 35.83% { visibility: hidden; --look: paused; } 35.87% { visibility: visible; --look: running; } 40.00% { visibility: visible; --look: running; } 40.04% { visibility: hidden; --look: paused; } 62.78% { visibility: hidden; --look: paused; } 62.83% { visibility: visible; --look: running; } 71.74% { visibility: visible; --look: running; } 71.78% { visibility: hidden; --look: paused; } 81.04% { visibility: hidden; --look: paused; } 81.09% { visibility: visible; --look: running; } 85.22% { visibility: visible; --look: running; } 85.26% { visibility: hidden; --look: paused; } 100% { visibility: hidden; --look: paused; } }
+@keyframes fog-on { 0% { opacity: 1; } 15.17% { opacity: 1; } 15.22% { opacity: 0; } 22.61% { opacity: 0; } 22.65% { opacity: 1; } 35.17% { opacity: 1; } 35.22% { opacity: 0; } 40.43% { opacity: 0; } 40.48% { opacity: 1; } 62.13% { opacity: 1; } 62.17% { opacity: 0; } 72.17% { opacity: 0; } 72.22% { opacity: 1; } 80.39% { opacity: 1; } 80.43% { opacity: 0; } 85.65% { opacity: 0; } 85.70% { opacity: 1; } 100% { opacity: 1; } }
+@keyframes flash { 0% { opacity: 0; } 15.17% { opacity: 0; } 15.22% { opacity: 0.6; } 15.52% { opacity: 0.4; } 16.74% { opacity: 0; } 35.17% { opacity: 0; } 35.22% { opacity: 0.6; } 35.52% { opacity: 0.4; } 36.74% { opacity: 0; } 62.13% { opacity: 0; } 62.17% { opacity: 0.6; } 62.48% { opacity: 0.4; } 63.70% { opacity: 0; } 80.39% { opacity: 0; } 80.43% { opacity: 0.6; } 80.74% { opacity: 0.4; } 81.96% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes st-safe { 0% { visibility: visible; } 12.13% { visibility: visible; } 12.17% { visibility: hidden; } 22.61% { visibility: hidden; } 22.65% { visibility: visible; } 33.00% { visibility: visible; } 33.04% { visibility: hidden; } 40.43% { visibility: hidden; } 40.48% { visibility: visible; } 48.65% { visibility: visible; } 48.70% { visibility: hidden; } 50.87% { visibility: hidden; } 50.91% { visibility: visible; } 59.09% { visibility: visible; } 59.13% { visibility: hidden; } 72.17% { visibility: hidden; } 72.22% { visibility: visible; } 78.65% { visibility: visible; } 78.70% { visibility: hidden; } 85.65% { visibility: hidden; } 85.70% { visibility: visible; } 100% { visibility: visible; } }
+@keyframes st-warn { 0% { visibility: hidden; } 12.13% { visibility: hidden; } 12.17% { visibility: visible; } 15.22% { visibility: visible; } 15.26% { visibility: hidden; } 33.00% { visibility: hidden; } 33.04% { visibility: visible; } 35.22% { visibility: visible; } 35.26% { visibility: hidden; } 48.65% { visibility: hidden; } 48.70% { visibility: visible; } 50.87% { visibility: visible; } 50.91% { visibility: hidden; } 59.09% { visibility: hidden; } 59.13% { visibility: visible; } 62.17% { visibility: visible; } 62.22% { visibility: hidden; } 78.65% { visibility: hidden; } 78.70% { visibility: visible; } 80.43% { visibility: visible; } 80.48% { visibility: hidden; } 100% { visibility: hidden; } }
+@keyframes st-look { 0% { visibility: hidden; } 15.17% { visibility: hidden; } 15.22% { visibility: visible; } 22.61% { visibility: visible; } 22.65% { visibility: hidden; } 35.17% { visibility: hidden; } 35.22% { visibility: visible; } 40.43% { visibility: visible; } 40.48% { visibility: hidden; } 62.13% { visibility: hidden; } 62.17% { visibility: visible; } 72.17% { visibility: visible; } 72.22% { visibility: hidden; } 80.39% { visibility: hidden; } 80.43% { visibility: visible; } 85.65% { visibility: visible; } 85.70% { visibility: hidden; } 100% { visibility: hidden; } }
+
+/* ---------- 음식 회전 (세션 2, s2/spin.css) ----------
+   위에서 내려다본 접시 그림을 기울이지 않고 그대로 천천히 돌린다. 빛(.shine)은 안 돌아서 진짜 접시처럼 보인다.
+   마우스 반응 없이 24초에 한 바퀴씩 계속 돈다 */
+.spin { position: relative; aspect-ratio: 1; }
+.spin .dish { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
+.spin::before { content: ''; position: absolute; top: 1%; right: 1%; bottom: 1%; left: 1%; border-radius: 50%; transform: translate(1%, 3%); background: #000000b3; filter: blur(1.4rem); } /* 그림자는 안 돈다 */
+.spin .dish img { position: relative; display: block; width: 100%; height: 100%; border-radius: 50%; }
+.spin .dish { animation: spin-auto 24s linear infinite; }
+@keyframes spin-auto { to { transform: rotate(-360deg); } }
+.spin .shine { position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; border-radius: 50%; background: radial-gradient(ellipse 50% 30% at 38% 22%, #ffffff2e, transparent 70%), radial-gradient(closest-side, transparent 80%, #00000066); mix-blend-mode: screen; }
+
+/* ---------- 게임 오버 ---------- */
+/* 게임 오버: 잡아먹히기 직전 한 장. 전체는 천천히 다가오고, 머리는 숨 쉬듯, 매달린 쥐는 손가락을 축으로 흔들린다 */
+.screen.over { animation: none; }                      /* 놀래키는 장면이라 서서히 말고 바로 뜬다 */
+.o-wrap { position: absolute; top: 0; right: 0; bottom: 0; left: 0; animation: slam .5s cubic-bezier(.2, 1.6, .4, 1) both, creep 9s .5s ease-out forwards; }
+.o-wrap img { position: absolute; }
+.o-shot, .o-head { top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+.o-head { mask-image: radial-gradient(ellipse 11% 23% at 44% 25%, #000 55%, transparent); transform-origin: 41% 47%; animation: o-breathe 2.8s ease-in-out infinite alternate; }
+@keyframes o-breathe { from { transform: rotate(-.7deg) scale(1); } to { transform: rotate(.6deg) scale(1.02, 1.03); } }
+.o-rat { left: 50.48%; top: 5.29%; width: 8.86%; transform-origin: 62.2% 6.4%; animation: o-sway 2.2s ease-in-out infinite alternate; }
+@keyframes o-sway { from { transform: rotate(-3deg) scale(1, .99); } to { transform: rotate(3.2deg) scale(1, 1.015); } }
+/* 뜨는 순간 화면이 빨갛게 몇 번 번쩍이고, 그 뒤엔 가장자리에 붉은 기운이 숨 쉰다 */
+.o-flash, .o-veil { position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; }
+.o-flash { background: radial-gradient(ellipse at 50% 40%, #9a2418, #6e120c 70%, #2a0404); mix-blend-mode: soft-light;   /* 원색 대신 검붉은 핏빛: 눈 덜 아프게 */ opacity: 0; animation: o-flash 1.5s steps(1) both; }
+@keyframes o-flash { 0% { opacity: .7; } 7% { opacity: .15; } 12% { opacity: .6; } 18% { opacity: 0; } 27% { opacity: .4; } 33% { opacity: .08; } 38% { opacity: .25; } 45%, 100% { opacity: 0; } }
+.o-veil { background: radial-gradient(ellipse 72% 72% at 50% 42%, transparent 30%, #6e0f0a 100%); mix-blend-mode: overlay; animation: o-veil 2.6s 1.2s ease-in-out infinite alternate both; }
+@keyframes o-veil { from { opacity: .3; } to { opacity: .6; } }
+@keyframes creep { to { transform: scale(1.07); } }
+.over::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; background: linear-gradient(transparent 45%, #000000d9 82%, #000); }
+.over-box { z-index: 2; }
+.over .bg { background-image: url(img/bg_hall.jpg); filter: brightness(.4); animation: slam .5s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes slam { from { transform: scale(1.35); filter: brightness(3); } }
+.over-box { position: absolute; left: 0; right: 0; bottom: 4.5rem; text-align: center; animation: enter 1s .7s both; }
+.over h2 { font: 800 3.03rem/1 SUIT, sans-serif; letter-spacing: .1em; color: #efe6cb; }
+.over p { font-size: 0.98rem; margin: 1rem 0 2rem; color: #b9ae8e; }
+.over .btn { margin: 0 .5rem; }
+
+/* ---------- 쥐들의 만찬 (최후의 만찬 구도) ---------- */
+.feast .bg { background-image: url(img/supper_bg.jpg), url(img/bg_hole.jpg); }
+.feast::before { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse 75% 70% at 50% 55%, transparent 45%, #000000d0); }
+.feast > :not(.bg) { z-index: 2; }
+.supper { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
+/* 쥐: 식탁 윗면(--top) 뒤에서 허리부터 위만 보인다. 자리(--x), 키(--h), 춤 속도(--sp), 시작(--dl)은 쥐마다 다르게 */
+.sr { position: absolute; left: var(--x); bottom: 16.56rem; height: var(--h, 15rem); translate: -50% 0; transform-origin: 50% 100%; filter: brightness(.85); animation: dance var(--sp, .8s) var(--dl, 0s) ease-in-out infinite alternate; }
+.s1 { --x: 15.62%; --h: 20.83rem; --sp: 1.18s; --dl: -.3s; }
+.s2 { --x: 26.04%; --h: 18.75rem; --sp: 1.44s; --dl: -.55s; }
+.s3 { --x: 36.46%; --h: 20.31rem; --sp: 1.06s; --dl: -.1s; }
+.s4 { --x: 50.00%; --h: 24.48rem; --sp: 1.31s; --dl: -.4s; }
+.s5 { --x: 63.54%; --h: 20.83rem; --sp: 1.12s; --dl: -.62s; }
+.s6 { --x: 73.96%; --h: 20.31rem; --sp: 1.38s; --dl: -.2s; }
+.s7 { --x: 84.38%; --h: 19.79rem; --sp: 1.25s; --dl: -.48s; }
+/* 쫀득한 춤: 눌렸다(squash) 솟구치며 늘어나고(stretch) 좌우로 흔들림. 정신 사납지 않게 폭은 절반, 속도는 1.6배 느리게 */
+@keyframes dance {
+  0% { transform: translateY(0) scale(1.03, .96) rotate(-1.4deg); }
+  35% { transform: translateY(-.7rem) scale(.98, 1.035) rotate(.7deg); }
+  65% { transform: translateY(-.25rem) scale(1.01, .99) rotate(1.4deg); }
+  100% { transform: translateY(0) scale(1.025, .97) rotate(-.7deg); }
+}
+.s-table { position: absolute; left: 0; bottom: 0; width: 100%; pointer-events: none; }
+/* 식탁 위 접시 4개: 누르면 정보창 */
+.table label { position: absolute; left: var(--x); bottom: 16.41rem; width: 11.98rem; translate: -50% 0; transition: scale .25s, filter .25s; transform-origin: 50% 100%; filter: drop-shadow(0 .6rem .5rem #000a); }
+.table img { display: block; width: 100%; }
+.table label:hover { scale: 1.12; filter: drop-shadow(0 0 1.6rem #f0b84a99); }
+.table .d1 { --x: 22.40%; } .table .d2 { --x: 41.15%; } .table .d3 { --x: 58.85%; } .table .d4 { --x: 77.60%; }
+.feast h2 { left: 0; right: 0; top: 2.6rem; text-align: center; font-size: 1.93rem; letter-spacing: .12em; }
+.feast-menu { position: absolute; left: 0; right: 0; bottom: 1.6rem; display: flex; justify-content: center; gap: 1rem; }
+/* 정보창: 게임 중 팝업과 같은 모양. 바깥이나 CLOSE를 누르면 닫힘 */
+.cards { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: none; place-items: center; z-index: 8 !important; background: #020201e6; animation: enter .25s; padding-bottom: 9rem; } /* 게임 팝업과 같은 높이로 올림 */
+body:has(#g1:checked) .cards, body:has(#g2:checked) .cards, body:has(#g3:checked) .cards, body:has(#g4:checked) .cards { display: grid; }
+.cards-x { position: absolute; top: 0; right: 0; bottom: 0; left: 0; cursor: default; }
+.cards article { display: none; position: relative; }
+body:has(#g1:checked) .cards .c1, body:has(#g2:checked) .cards .c2, body:has(#g3:checked) .cards .c3, body:has(#g4:checked) .cards .c4 { display: grid; }
+/* CLOSE는 그리드 밖, 접시 아래 가운데 */
+.cards .btn { position: absolute; left: 50%; top: 100%; translate: -50% 0; margin-top: 2rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .grain, h1, .title .bg, .rat, .hall, .hall *, .shade, .ratme, .dust { animation: none; }
+}
+.l1 .txt q:nth-child(1) { width: 9.7575rem; }
+.l1 .txt q:nth-child(2) { width: 14.3734rem; }
+.l2 .txt q:nth-child(1) { width: 13.3569rem; }
+.l3 .txt q:nth-child(1) { width: 23.09rem; }
+.l3 .txt q:nth-child(2) { width: 13.2886rem; }
+.l4 .txt q:nth-child(1) { width: 9.2952rem; }
+.l5 .txt q:nth-child(1) { width: 28.0273rem; }
+.l5 .txt q:nth-child(2) { width: 8.6728rem; }
+.l7 .txt q:nth-child(1) { width: 5.1417rem; }
+.l7 .txt q:nth-child(2) { width: 12.4837rem; }
+body:has(#q00:checked) .game .wall { animation-name: walk0-0; animation-duration: var(--walk); animation-timing-function: linear; animation-fill-mode: both; }
+body:has(#q00:checked) .game .world { animation-name: walk0-1; animation-duration: var(--walk); animation-timing-function: linear; animation-fill-mode: both; }
+body:has(#q00:checked) .game .table-top { animation-name: walk0-2; animation-duration: var(--walk); animation-timing-function: linear; animation-fill-mode: both; }
+body:has(#q00:checked) .game .world .chef { animation-name: walk0-3; animation-duration: var(--walk); animation-timing-function: linear; animation-fill-mode: both; }
+body:has(#q10:checked) .game .wall { animation-name: walk1-0; animation-duration: var(--walk); animation-timing-function: linear; animation-fill-mode: both; }
+body:has(#q10:checked) .game .world { animation-name: walk1-1; animation-duration: var(--walk); animation-timing-function: linear; animation-fill-mode: both; }
+body:has(#q10:checked) .game .table-top { animation-name: walk1-2; animation-duration: var(--walk); animation-timing-function: linear; animation-fill-mode: both; }
+body:has(#q10:checked) .game .world .chef { animation-name: walk1-3; animation-duration: var(--walk); animation-timing-function: linear; animation-fill-mode: both; }
+body:has(#q20:checked) .game .wall { animation-name: walk2-0; animation-duration: var(--walk); animation-timing-function: linear; animation-fill-mode: both; }
+body:has(#q20:checked) .game .world { animation-name: walk2-1; animation-duration: var(--walk); animation-timing-function: linear; animation-fill-mode: both; }
+body:has(#q20:checked) .game .table-top { animation-name: walk2-2; animation-duration: var(--walk); animation-timing-function: linear; animation-fill-mode: both; }
+body:has(#q20:checked) .game .world .chef { animation-name: walk2-3; animation-duration: var(--walk); animation-timing-function: linear; animation-fill-mode: both; }
+body:has(#q30:checked) .game .wall { animation-name: walk3-0; animation-duration: var(--walk); animation-timing-function: linear; animation-fill-mode: both; }
+body:has(#q30:checked) .game .world { animation-name: walk3-1; animation-duration: var(--walk); animation-timing-function: linear; animation-fill-mode: both; }
+body:has(#q30:checked) .game .table-top { animation-name: walk3-2; animation-duration: var(--walk); animation-timing-function: linear; animation-fill-mode: both; }
+body:has(#q30:checked) .game .world .chef { animation-name: walk3-3; animation-duration: var(--walk); animation-timing-function: linear; animation-fill-mode: both; }
+.game .wall, .game .world, .game .table-top, .game .world .chef { animation-play-state: paused; }
+body:has(.seg:active) .game .wall, body:has(.seg:active) .game .world, body:has(.seg:active) .game .table-top, body:has(.seg:active) .game .world .chef { animation-play-state: running; }
+
+/* 화면이 16:9보다 넓으면 높이에 맞춘다 */
+@media (min-aspect-ratio: 16/9) { html { font-size: 1.77778vh; } .stage { width: 177.778vh; height: 100vh; } }

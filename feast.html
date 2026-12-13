@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>밤손님 · 쥐들의 만찬</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 화면 상태 (JS 없이 라디오·체크박스로 저장) -->
+<form id="ui" autocomplete="off">
+  <input type="radio" name="screen" id="s-title">
+  <input type="radio" name="screen" id="s-select">
+  <input type="radio" name="lock" id="lk0" checked>
+  <input type="radio" name="lock" id="lk2">
+  <input type="radio" name="lock" id="lk3">
+  <input type="radio" name="screen" id="s-intro">
+  <input type="radio" name="screen" id="s-game" checked>
+  <input type="checkbox" id="m-continue">
+  <input type="checkbox" id="m-gate">
+  <input type="radio" name="tuto" id="t-never" checked>
+  <input type="radio" name="tuto" id="t-open">
+  <input type="radio" name="tuto" id="t-seen">
+  <input type="radio" name="line" id="d1" checked>
+  <input type="radio" name="line" id="d2">
+  <input type="radio" name="line" id="d3">
+  <input type="radio" name="line" id="d4">
+  <input type="radio" name="line" id="d5">
+  <input type="radio" name="line" id="d7">
+  <input type="radio" name="dish" id="g0" checked>
+  <input type="radio" name="dish" id="g1">
+  <input type="radio" name="dish" id="g2">
+  <input type="radio" name="dish" id="g3">
+  <input type="radio" name="dish" id="g4">
+</form>
+
+<!-- 한 판의 상태. 다시 하기 버튼(type=reset)이 이 폼만 되돌린다 -->
+<form id="run" autocomplete="off">
+  <input type="radio" name="run" id="r-play">
+  <input type="radio" name="run" id="r-caught">
+  <input type="radio" name="run" id="r-feast" checked>
+  <input type="radio" name="walk" id="e1">
+  <input type="radio" name="walk" id="e2">
+  <input type="radio" name="walk" id="e3">
+  <input type="radio" name="walk" id="e4">
+</form>
+
+<main class="stage">
+
+  <section class="screen feast">
+    <div class="bg"></div>
+    <!-- 최후의 만찬 구도: 배경 → 쥐 7마리(허리 아래는 식탁 앞면이 가림) → 식탁 앞면 → 접시 -->
+    <div class="supper">
+      <img class="sr s1" src="img/supper_r_1.png" alt="">
+      <img class="sr s2" src="img/supper_r_2.png" alt="">
+      <img class="sr s3" src="img/supper_r_3.png" alt="">
+      <img class="sr s4" src="img/supper_r_4.png" alt="">
+      <img class="sr s5" src="img/supper_r_5.png" alt="">
+      <img class="sr s6" src="img/supper_r_6.png" alt="">
+      <img class="sr s7" src="img/supper_r_7.png" alt="">
+      <img class="s-table" src="img/supper_table.png" alt="">
+      <div class="table">
+        <label for="g1" class="d1"><img src="img/f_lobster.png" alt="캐비어 랍스터"></label>
+        <label for="g2" class="d2"><img src="img/f_beef.png" alt="트러플 한우 안심"></label>
+        <label for="g3" class="d3"><img src="img/f_pork.png" alt="금박 동파육"></label>
+        <label for="g4" class="d4"><img src="img/f_uni.png" alt="성게알 파스타"></label>
+      </div>
+    </div>
+    <h2>THE RATS' FEAST</h2>
+    <div class="cards">
+      <label for="g0" class="cards-x"></label>
+      <article class="c1"><div class="spin"><div class="dish"><img src="img/top_lobster.webp" alt=""></div><div class="shine"></div></div><div><header><h3>Butter-Poached Lobster with Caviar</h3><small>캐비어 랍스터</small></header><dl><dt>재료</dt><dd>랍스터 꼬리, 버터, 캐비어, 레몬, 차이브</dd><dt>조리법</dt><dd>랍스터 꼬리를 껍데기째 끓는 물에 40초 데친 뒤 살만 발라낸다. 버터에 물을 조금 넣고 저어 녹인 다음 55~60도로 맞춘다. 그 버터에 꼬리를 넣고 8~10분, 속이 불투명해질 때까지 천천히 익힌다. 건져서 레몬즙을 뿌리고 먹기 직전에 캐비어와 차이브를 올린다.</dd><dt>맛</dt><dd>첫입에 버터의 고소함과 랍스터의 단맛이 함께 온다. 살은 탱글하게 끊기고, 캐비어 알이 톡톡 터지며 짠맛이 퍼진다. 끝에는 레몬의 산미가 남아 입안을 정리한다.</dd></dl><label for="g0" class="btn">CLOSE</label></div></article>
+      <article class="c2"><div class="spin"><div class="dish"><img src="img/top_beef.webp" alt=""></div><div class="shine"></div></div><div><header><h3>Hanwoo Tenderloin with Black Truffle</h3><small>트러플 한우 안심</small></header><dl><dt>재료</dt><dd>한우 안심, 블랙 트러플, 버터, 타임, 레드와인 소스</dd><dt>조리법</dt><dd>안심은 굽기 1시간 전에 꺼내 상온에 두고 소금을 뿌린다. 연기가 날 만큼 달군 팬에 면마다 1분씩 굽고, 버터와 타임, 마늘을 넣어 녹은 버터를 계속 끼얹는다. 중심 온도가 52도가 되면 꺼내 구운 시간만큼 쉬게 한다. 레드와인 소스를 깔고 블랙 트러플은 먹기 직전에 얇게 저며 올린다.</dd><dt>맛</dt><dd>겉에서는 그을린 향이 먼저 나고, 속은 칼이 저항 없이 들어갈 만큼 부드럽다. 씹을수록 육즙이 배어 나오고 트러플의 흙 향이 그 위를 덮는다. 끝에는 레드와인 소스의 묵직한 산미가 남는다.</dd></dl><label for="g0" class="btn">CLOSE</label></div></article>
+      <article class="c3"><div class="spin"><div class="dish"><img src="img/top_pork.webp" alt=""></div><div class="shine"></div></div><div><header><h3>Gold Leaf Dongpo Pork</h3><small>금박 동파육</small></header><dl><dt>재료</dt><dd>통삼겹살, 소흥주, 간장, 빙당, 대파, 생강, 식용 금박</dd><dt>조리법</dt><dd>통삼겹살을 끓는 물에 10분 데쳐 잡내를 빼고 5cm 정사각형으로 자른다. 대파와 생강을 깐 냄비에 껍질이 아래로 가게 넣고 소흥주와 간장, 빙당을 부어 뚜껑을 덮는다. 약한 불에서 2시간 졸인 뒤 뒤집어 1시간을 더 졸인다. 졸아든 소스를 끼얹어 윤을 내고 마지막에 금박을 얹는다.</dd><dt>맛</dt><dd>젓가락만 대도 결대로 갈라질 만큼 부드럽다. 비계는 혀 위에서 바로 녹고 껍질은 쫀득하게 씹힌다. 빙당의 단맛과 간장의 짠맛이 겹쳐 오래 남고, 금박은 아무 맛도 나지 않는다.</dd></dl><label for="g0" class="btn">CLOSE</label></div></article>
+      <article class="c4"><div class="spin"><div class="dish"><img src="img/top_uni.webp" alt=""></div><div class="shine"></div></div><div><header><h3>Sea Urchin Pasta</h3><small>성게알 파스타</small></header><dl><dt>재료</dt><dd>성게알, 생면, 버터, 마늘, 차이브</dd><dt>조리법</dt><dd>생면을 소금물에 2분 삶고 면수는 한 국자 남겨 둔다. 팬에 버터와 다진 마늘을 약한 불로 볶아 향만 낸 뒤 불을 끈다. 성게알 절반을 면수와 함께 으깨 소스를 만들고, 면을 넣어 열이 남은 팬에서 빠르게 버무린다. 그릇에 담고 남은 성게알과 차이브를 올린다.</dd><dt>맛</dt><dd>크림 없이도 진하고 매끈한 소스가 면에 감긴다. 성게알이 혀에서 녹으며 바다 향이 퍼지고, 마늘 버터의 고소함이 받쳐 준다. 끝에는 성게 특유의 단맛이 오래 남는다.</dd></dl><label for="g0" class="btn">CLOSE</label></div></article>
+    </div>
+    <div class="feast-menu">
+      <a href="game.html" class="btn">RETRY</a>
+      <a href="index.html" class="btn">MAIN MENU</a>
+    </div>
+  </section>
+
+  <div class="grain"></div>
+</main>
+</body>
+</html>

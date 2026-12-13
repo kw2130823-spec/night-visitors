@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>밤손님</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 화면 상태 (JS 없이 라디오·체크박스로 저장) -->
+<form id="ui" autocomplete="off">
+  <input type="radio" name="screen" id="s-title" checked>
+  <input type="radio" name="screen" id="s-select">
+  <input type="radio" name="lock" id="lk0" checked>
+  <input type="radio" name="lock" id="lk2">
+  <input type="radio" name="lock" id="lk3">
+  <input type="radio" name="screen" id="s-intro">
+  <input type="radio" name="screen" id="s-game">
+  <input type="checkbox" id="m-continue">
+  <input type="checkbox" id="m-gate">
+  <input type="radio" name="tuto" id="t-never" checked>
+  <input type="radio" name="tuto" id="t-open">
+  <input type="radio" name="tuto" id="t-seen">
+  <input type="radio" name="line" id="d1" checked>
+  <input type="radio" name="line" id="d2">
+  <input type="radio" name="line" id="d3">
+  <input type="radio" name="line" id="d4">
+  <input type="radio" name="line" id="d5">
+  <input type="radio" name="line" id="d7">
+  <input type="radio" name="dish" id="g0" checked>
+  <input type="radio" name="dish" id="g1">
+  <input type="radio" name="dish" id="g2">
+  <input type="radio" name="dish" id="g3">
+  <input type="radio" name="dish" id="g4">
+</form>
+
+<!-- 한 판의 상태. 다시 하기 버튼(type=reset)이 이 폼만 되돌린다 -->
+<form id="run" autocomplete="off">
+  <input type="radio" name="run" id="r-play" checked>
+  <input type="radio" name="run" id="r-caught">
+  <input type="radio" name="run" id="r-feast">
+  <input type="radio" name="walk" id="e1">
+  <input type="radio" name="walk" id="e2">
+  <input type="radio" name="walk" id="e3">
+  <input type="radio" name="walk" id="e4">
+</form>
+
+<main class="stage">
+
+  <section class="screen title">
+    <video class="loop" src="video/title.mp4" poster="img/t_poster.jpg" autoplay muted loop playsinline></video>
+    <div class="title-box">
+      <h1>NIGHT VISITORS</h1>
+      <nav class="menu">
+        <label for="m-continue" class="mc">CONTINUE</label>
+        <label for="m-gate" class="mn new-locked">NEW GAME</label>
+        <label for="s-select" class="mn new-open">NEW GAME</label>
+        <label for="t-open" class="mt">TUTORIAL</label>
+      </nav>
+    </div>
+    <p class="desc"><span class="mc">저장된 게임을 이어서 합니다.</span><span class="mn">셰프의 주방에 새로 숨어듭니다.</span><span class="mt">조작법을 영상으로 봅니다.</span></p>
+    <div class="notice n-continue">
+      <div>
+        <p>이어서 할 게임이 없습니다.</p>
+        <label for="m-continue">닫기</label>
+      </div>
+    </div>
+    <div class="notice n-gate">
+      <div>
+        <p>처음 온 쥐는 오래 살지 못합니다.<br>튜토리얼을 먼저 보시겠습니까?</p>
+        <label for="t-open">튜토리얼 보기</label>
+        <label for="s-select">그냥 시작하기</label>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen tuto">
+    <div class="tuto-video">
+      <video src="video/tutorial.mp4" autoplay muted loop playsinline controls></video>
+    </div>
+    <ol>
+      <li><b>다가가기</b>화면을 한 번 클릭한 뒤 스페이스바를 누르고 있으면 나아갑니다.</li>
+      <li><b>멈추기</b>소스 젓는 소리가 멈추면 스페이스바에서 손을 떼세요. 셰프가 돌아봤을 때 누르고 있으면 잡힙니다.</li>
+      <li><b>챙기기</b>접시에 닿으면 클릭해서 챙깁니다. 네 접시를 챙기면 탈출합니다.</li>
+    </ol>
+    <label for="t-seen" class="btn">알겠습니다</label>
+  </section>
+
+  <section class="screen select">
+    <div class="bg"></div>
+    <div class="doors">
+      <a href="game.html" class="door open">
+        <small>STAGE 01</small><strong>긴국자의 주방</strong><span>ENTER</span>
+      </a>
+      <label for="lk2" class="door locked">
+        <small>STAGE 02</small><strong>무쇠도마의 정육실</strong><span>LOCKED</span>
+      </label>
+      <label for="lk3" class="door locked">
+        <small>STAGE 03</small><strong>은쟁반의 연회장</strong><span>LOCKED</span>
+      </label>
+    </div>
+    <label for="s-title" class="back">BACK</label>
+    <div class="notice n-lk2">
+      <div>
+        <p>문 너머에서 무언가 씹는 소리가 난다.<br>첫 번째 주방을 먼저 비우고 와야 할 것 같다.</p>
+        <label for="lk0">돌아가기</label>
+      </div>
+    </div>
+    <div class="notice n-lk3">
+      <div>
+        <p>은쟁반 아래에서 숨소리가 들린다.<br>앞의 두 주방을 먼저 비우고 와야 할 것 같다.</p>
+        <label for="lk0">돌아가기</label>
+      </div>
+    </div>
+    <div class="loading second">
+      <p><span>긴국자는 앞을 보지 못합니다. 대신 아주 잘 듣습니다.</span><span>접시는 네 개. 욕심낼수록 셰프와 가까워집니다.</span></p>
+      <div class="match"><i></i></div>
+    </div>
+  </section>
+
+  <div class="loading first">
+    <p><span>셰프는 눈을 가렸지만, 소리와 냄새는 놓치지 않습니다.</span><span>국자 젓는 소리가 멈추면, 숨도 멈추세요.</span><span>이 주방에서 사라진 쥐는 아직 아무도 찾지 못했습니다.</span></p>
+    <div class="match"><i></i></div>
+  </div>
+
+  <div class="grain"></div>
+</main>
+</body>
+</html>
