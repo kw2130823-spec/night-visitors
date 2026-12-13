@@ -79,7 +79,7 @@ body:has(#t-open:checked) .tuto { display: flex; }
 /* 위아래 검은 띠와 가장자리 어둠 */
 .title::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; background: linear-gradient(#000 0 7%, transparent 16% 84%, #000 93%), radial-gradient(ellipse 70% 75% at 42% 50%, transparent 40%, #000000d0); }
 .title-box { position: absolute; z-index: 1; left: 75rem; right: 0; top: 21rem; }
-h1 { font: 800 1rem/1 SUIT, sans-serif; letter-spacing: .12em; color: #e6e3da; margin: 0 0 1.4rem 1.1rem; }
+.title h1 { font: 800 1rem/1 SUIT, sans-serif; letter-spacing: .12em; color: #e6e3da; margin: 0 0 1.4rem 1.1rem; }
 .menu { display: grid; gap: .55rem; }
 .menu label { position: relative; display: block; padding: .55rem 1rem; font: 600 .86rem/1.2 SUIT, sans-serif; letter-spacing: .04em; color: #d4d2c8; text-shadow: 0 0 .4rem #000; transition: color .15s; }
 /* 왼쪽의 가는 빨간 선, 호버하면 붓 자국이 왼쪽에서 오른쪽 끝까지 쓱 칠해진다 */
@@ -119,7 +119,7 @@ body:has(#lk2:checked) .n-lk2, body:has(#lk3:checked) .n-lk3 { display: grid; }
 .select { --k: 1.1; --bx: -5rem; --by: -5.2rem; }
 .select .bg { background-image: url(img/bg_select_dark.jpg), url(img/bg_select_monster.jpg); background-size: calc(var(--k) * 100rem) auto; background-position: var(--bx) var(--by); }
 .select::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; background: linear-gradient(#000 0 4%, transparent 18% 70%, #000000e6 96%), radial-gradient(ellipse 75% 80% at 50% 45%, transparent 45%, #000000c0); }
-.feast h2 { position: absolute; top: 2.4rem; left: 0; right: 0; text-align: center; font: 800 1.38rem/1 SUIT, sans-serif; letter-spacing: -.04em; color: #efe6cb; text-shadow: 0 0 1rem #000, 0 0 3rem #000; }
+.feast h1 { position: absolute; top: 2.4rem; left: 0; right: 0; text-align: center; font: 800 1.38rem/1 SUIT, sans-serif; letter-spacing: -.04em; color: #efe6cb; text-shadow: 0 0 1rem #000, 0 0 3rem #000; }
 .doors { position: absolute; z-index: 1; top: 0; right: 0; bottom: 0; left: 0; display: grid; grid-template-columns: repeat(3, calc(var(--k) * 25rem)); padding-left: calc(var(--bx) + var(--k) * 12.5rem); /* 배경 문 위치 */ }
 .door { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 42.6rem; text-shadow: 0 0 .5rem #000, 0 0 1.4rem #000; }
 .door small { font-size: .78rem; font-weight: 600; letter-spacing: .16em; color: #8f8d84; }
@@ -288,7 +288,7 @@ body:has(.seg:active) .rat img { animation-play-state: running; }
 .popup article > .spin, .cards article > .spin { width: 100%; animation: serve .6s cubic-bezier(.2, .9, .3, 1) both; filter: drop-shadow(0 0 5rem #f0b84a33); }
 @keyframes serve { from { transform: scale(.8); opacity: 0; } }
 /* 음식 글 등장 (게임 팝업·만찬 정보창 공통): 제목은 흐림이 걷히며 올라오고, 항목은 차례로 떠오른다 */
-.popup h3, .cards h3 { animation: txt-title .8s .2s cubic-bezier(.2, .8, .2, 1) both; }
+.popup h2, .cards h2 { animation: txt-title .8s .2s cubic-bezier(.2, .8, .2, 1) both; }
 .popup header small, .cards header small { animation: txt-rise .6s .55s ease-out both; }
 .popup dt, .popup dd, .cards dt, .cards dd { animation: txt-rise .6s calc(.75s + var(--n, 0) * .18s) cubic-bezier(.2, .8, .2, 1) both; }
 .popup dt, .cards dt { position: relative; } .popup dt::after, .cards dt::after { content: ''; position: absolute; left: 0; bottom: -.15rem; width: 1.6rem; height: 1px; background: #d9b65c; transform-origin: 0; animation: txt-line .5s calc(.85s + var(--n, 0) * .18s) ease-out both; }
@@ -298,7 +298,7 @@ body:has(.seg:active) .rat img { animation-play-state: running; }
 @keyframes txt-rise { from { opacity: 0; translate: 0 .8rem; } }
 @keyframes txt-line { from { transform: scaleX(0); } }
 @keyframes rise { from { opacity: 0; } }
-.popup h3, .cards h3 { font-weight: 800; font-size: 2.3rem; line-height: 1.12; letter-spacing: -.01em; color: #fff; margin-bottom: .6rem; text-wrap: balance; }
+.popup h2, .cards h2 { font-weight: 800; font-size: 2.3rem; line-height: 1.12; letter-spacing: -.01em; color: #fff; margin-bottom: .6rem; text-wrap: balance; }
 .popup article > div, .cards article > div { font-size: 1.12rem; line-height: 1.72; color: #e9e3d6; word-break: keep-all; }
 .popup small, .cards small { display: block; color: #b3a88b; font-size: .95em; letter-spacing: .02em; }
 .popup dl, .cards dl { margin: 0; }
@@ -390,7 +390,7 @@ body:has(#e1:checked) .game::after, body:has(#e2:checked) .game::after, body:has
 .over .bg { background-image: url(img/bg_hall.jpg); filter: brightness(.4); animation: slam .5s cubic-bezier(.2, 1.6, .4, 1) both; }
 @keyframes slam { from { transform: scale(1.35); filter: brightness(3); } }
 .over-box { position: absolute; left: 0; right: 0; bottom: 4.5rem; text-align: center; animation: enter 1s .7s both; }
-.over h2 { font: 800 3.03rem/1 SUIT, sans-serif; letter-spacing: .1em; color: #efe6cb; }
+.over h1 { font: 800 3.03rem/1 SUIT, sans-serif; letter-spacing: .1em; color: #efe6cb; }
 .over p { font-size: 0.98rem; margin: 1rem 0 2rem; color: #b9ae8e; }
 .over .btn { margin: 0 .5rem; }
 
@@ -421,7 +421,7 @@ body:has(#e1:checked) .game::after, body:has(#e2:checked) .game::after, body:has
 .table img { display: block; width: 100%; }
 .table label:hover { scale: 1.12; filter: drop-shadow(0 0 1.6rem #f0b84a99); }
 .table .d1 { --x: 22.40%; } .table .d2 { --x: 41.15%; } .table .d3 { --x: 58.85%; } .table .d4 { --x: 77.60%; }
-.feast h2 { left: 0; right: 0; top: 2.6rem; text-align: center; font-size: 1.93rem; letter-spacing: .12em; }
+.feast h1 { left: 0; right: 0; top: 2.6rem; text-align: center; font-size: 1.93rem; letter-spacing: .12em; }
 .feast-menu { position: absolute; left: 0; right: 0; bottom: 1.6rem; display: flex; justify-content: center; gap: 1rem; }
 /* 정보창: 게임 중 팝업과 같은 모양. 바깥이나 CLOSE를 누르면 닫힘 */
 .cards { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: none; place-items: center; z-index: 8 !important; background: #020201e6; animation: enter .25s; padding-bottom: 9rem; } /* 게임 팝업과 같은 높이로 올림 */
@@ -433,7 +433,7 @@ body:has(#g1:checked) .cards .c1, body:has(#g2:checked) .cards .c2, body:has(#g3
 .cards .btn { position: absolute; left: 50%; top: 100%; translate: -50% 0; margin-top: 2rem; }
 
 @media (prefers-reduced-motion: reduce) {
-  .grain, h1, .title .bg, .rat, .hall, .hall *, .shade, .ratme, .dust { animation: none; }
+  .grain, .title h1, .title .bg, .rat, .hall, .hall *, .shade, .ratme, .dust { animation: none; }
 }
 .l1 .txt q:nth-child(1) { width: 9.7575rem; }
 .l1 .txt q:nth-child(2) { width: 14.3734rem; }
