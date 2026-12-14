@@ -309,6 +309,11 @@ body:has(.seg:active) .rat img { animation-play-state: running; }
 .go-home { display: none; position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 7; background: #000000c7; place-content: center; text-align: center; font-size: 0.98rem; animation: enter .8s .4s both; }
 .go-home .btn { margin-top: 1.4rem; }
 .go-home b { display: block; font-size: 1.38rem; font-weight: 800; letter-spacing: -.04em; color: #fff; }
+/* 발표 시연용 바로 클리어: 오른쪽 위 구석의 흐린 체크 */
+.skip { position: absolute; top: 1rem; right: 1rem; z-index: 9; width: 1.6rem; height: 1.6rem; display: grid; place-items: center; border: 1px solid #ffffff26; opacity: .3; cursor: pointer; transition: opacity .2s; }
+.skip::before { content: ''; width: .4rem; height: .75rem; margin-top: -.2rem; border: solid #fff; border-width: 0 .12rem .12rem 0; rotate: 45deg; }
+.skip:hover { opacity: .8; }
+body:has(#q40:checked) .skip { display: none; }
 body:has(#q00:checked) .game { --p: 0; --k: 0; animation-name: enter; }
 @keyframes walk0-0 { from { transform: scale(1); } to { transform: scale(1.048); } } @keyframes walk0-1 { from { transform: translateZ(0rem); } to { transform: translateZ(40rem); } } @keyframes walk0-2 { from { height: 254rem; } to { height: 214rem; } } @keyframes walk0-3 { from { transform: translate3d(0, 0rem, -240rem); } to { transform: translate3d(0, 8rem, -240rem); } }
 body:has(#q00:checked) .ek1 { display: grid; }
